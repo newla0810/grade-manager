@@ -2239,18 +2239,19 @@ body.precision-theme #toolWorkspace[data-tool=student-numbers]{--pr-dialog-width
 <body class="workspace-v90 precision-theme" data-school-input-method="file"><div id="nxLogin" class="lg"><form id="nxLoginForm" class="lg-card" autocomplete="off" onsubmit="this.dataset.go='1';return false">
 <div class="lg-brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#16756b"/><path d="m12 18 12-6 12 6-12 6-12-6Zm0 8 12 6 12-6M12 33l12 6 12-6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>성적자료 관리</strong><span>보문고등학교</span></div></div>
 <div class="lg-field"><label for="nxLoginId">아이디</label><div class="lg-in"><input type="text" id="nxLoginId" placeholder="선생님 성함" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>
-<div class="lg-field"><label for="nxLoginPw">비밀번호</label><div class="lg-in"><input type="text" id="nxLoginPw" class="lg-pw" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="nxLoginEye" class="lg-eye">보기</button></div></div>
+<div class="lg-field"><label for="nxLoginPw">비밀번호</label><div class="lg-in"><input type="text" id="nxLoginPw" class="lg-pw" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="nxLoginEye" class="lg-eye">보기</button></div><p id="nxLoginIme" class="lg-ime" hidden></p></div>
+<div class="lg-stay"><label><input type="checkbox" id="nxLoginKeep" checked><span>이 컴퓨터에서 계속 로그인</span></label><p>교실처럼 여럿이 쓰는 컴퓨터에서는 체크를 빼 주세요.</p></div>
 <p id="nxLoginErr" class="lg-err" role="alert" hidden></p>
 <button type="submit" id="nxLoginGo" class="primary">로그인</button>
-<p class="lg-foot">비밀번호를 잊었으면 교육연구부에 말씀해 주세요.<br><button type="button" id="nxLoginFile" class="lg-link">로그인하지 않고 PC 파일 열기</button></p>
+<p class="lg-foot">비밀번호를 모르시면 교육연구부에 문의해 주세요.<br><button type="button" id="nxLoginFile" class="lg-link">로그인하지 않고 PC 파일 열기</button></p>
 </form></div>
-<script id="nx-login-first">/* 프로그램을 열면 로그인 화면부터 보인다. 새로 고침했을 때만 로그인한 것을 이어서 쓴다. */
+<script id="nx-login-first">/* 로그인해 둔 컴퓨터에서는 로그인 화면 없이 바로 연다. 계속 로그인을 끄고 들어왔으면 새로 고침했을 때만 이어서 쓴다. */
 (() => {
-  const layer = document.getElementById('nxLogin'), key = 'gradeVault.login.v1'; let keep = false, last = '';
-  try { const nav = performance.getEntriesByType('navigation')[0]; keep = !!sessionStorage.getItem(key) && !!nav && nav.type === 'reload'; if (!keep) sessionStorage.removeItem(key); } catch (e) { keep = false; }
-  if (keep) { layer.hidden = true; return; }
+  const layer = document.getElementById('nxLogin'), key = 'gradeVault.login.v1', at = place => { try { return !!window[place].getItem(key); } catch (e) { return false; } }; let last = '';
+  try { const nav = performance.getEntriesByType('navigation')[0]; if (!nav || nav.type !== 'reload') sessionStorage.removeItem(key); } catch (e) { /* 저장 공간을 못 쓰는 브라우저 */ }
+  if (at('sessionStorage') || at('localStorage')) { layer.hidden = true; return; }
   document.documentElement.classList.add('lg-on');
-  try { last = Object.keys(JSON.parse(localStorage.getItem('gradeVault.device.v1') || '{}')).pop() || ''; } catch (e) { last = ''; }
+  try { last = Object.keys(JSON.parse(localStorage.getItem('gradeVault.device.v1') || '{}')).pop() || ''; if (localStorage.getItem('gradeVault.keep.v1') === 'false') document.getElementById('nxLoginKeep').checked = false; } catch (e) { last = ''; }
   const id = document.getElementById('nxLoginId'), pw = document.getElementById('nxLoginPw'); id.value = last; (last ? pw : id).focus();
 })();
 </script><dialog id="toolWorkspace" aria-labelledby="toolTitle"><div class="tool-shell"><header class="tool-header"><div><button id="toolBack" type="button" class="text-button">← 자료·도구</button><h1 id="toolTitle" tabindex="-1">자료·도구</h1><p id="toolDescription"></p></div><button id="toolClose" type="button" class="secondary" aria-label="자료·도구 닫기">닫기</button></header><div id="toolScroll"><div id="toolDiscardPrompt" class="tool-discard" hidden="" role="alert"><p>아직 반영하지 않은 입력이 있습니다. 입력을 버리고 닫을까요?</p><div><button id="toolKeep" type="button" class="primary">계속 입력</button><button id="toolDiscard" type="button" class="secondary">입력 버리고 닫기</button></div></div><p id="toolStatus" role="status" aria-live="polite" hidden=""></p><div id="toolControls"></div><div id="toolBody"></div><div id="toolPermanent"><section data-tool-permanent="prelim-engine" hidden="" class="tool-converter-static"><div id="preliminary-form"><ol id="preliminarySteps" class="mock-workflow guided-steps" aria-label="가채점 작업 순서"><li><span>1</span>파일 선택</li><li><span>2</span>열 확인·결과 만들기</li><li><span>3</span>학생 확인·성적 반영</li></ol>
@@ -7897,6 +7898,9 @@ html.lg-on body>*:not(#nxLogin){visibility:hidden!important}
 button.lg-link{display:inline;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;line-height:1.9;color:#16756b;cursor:pointer}button.lg-link:hover{text-decoration:underline}
 .lg-rule{margin:-4px 0 14px;font-size:13px;line-height:1.6;color:#56666b;word-break:keep-all}
 .lg-err{margin:0 0 12px;padding:10px 13px;border:1px solid #efd1c8;border-radius:8px;background:#fff5f2;font-size:13.5px;line-height:1.6;color:#a23b2d;word-break:keep-all}.lg-err[hidden]{display:none}
+.lg-ime{margin:6px 0 0;font-size:13px;line-height:1.55;color:#56666b;word-break:keep-all;overflow-wrap:anywhere}.lg-ime[hidden]{display:none}
+.lg-stay{margin:0 0 16px}.lg-stay label{display:flex;align-items:center;gap:9px;margin:0;padding:0;font-size:14px;font-weight:500;line-height:1.5;color:#33424a;cursor:pointer}.lg-stay input{flex:none;width:17px;height:17px;min-height:0;margin:0;accent-color:#16756b}.lg-stay p{margin:2px 0 0 26px;font-size:13px;line-height:1.55;color:#56666b;word-break:keep-all}
+.lg-in input.ac-pin{padding-right:92px;font-size:17px;font-weight:600;letter-spacing:1px}
 .lg-who{display:flex;gap:12px;margin:0 0 16px;font-size:14px;color:#56666b}.lg-who strong{color:#1f2a2e}
 /* 아이디 관리와 작은 창 */
 .ac-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.ac-top>div{flex:1 1 300px;min-width:0}
@@ -7905,7 +7909,7 @@ button.lg-link{display:inline;height:auto;min-height:0;margin:0;padding:0;border
 .ac-table td{padding:13px 14px;border-top:1px solid #e6ebec;color:#1f2a2e;vertical-align:middle;white-space:nowrap}.ac-table td strong{font-weight:650}.ac-table td.m{color:#56666b}.ac-table .off td,.ac-table .off td strong{color:#8b9793}.ac-table td.ac-acts{text-align:right}
 button.ac-link{height:auto;min-height:0;padding:3px 6px;border:0;background:none;font-size:13.5px;font-weight:600;line-height:1.5;color:#16756b;white-space:nowrap;cursor:pointer}button.ac-link:hover{text-decoration:underline}button.ac-link:disabled{color:#9aa7ab}
 .ac-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid #e6ebec;font-size:14px;color:#56666b}
-.nx-ask.ac-box{width:min(440px,100%)}.nx-ask.ac-wide{width:min(480px,100%)}.nx-ask.ac-box h2{margin-bottom:16px}.nx-ask.ac-box p{word-break:keep-all}.nx-ask.ac-box .lg-rule{margin:-4px 0 0;font-size:13px;line-height:1.6;color:#56666b}.nx-ask.ac-box .lg-err{margin:14px 0 0;font-size:13.5px;line-height:1.6;color:#a23b2d}.nx-ask.ac-box .nx-ask-actions{align-items:center}
+.nx-ask.ac-box{width:min(440px,100%)}.nx-ask.ac-wide{width:min(480px,100%)}.nx-ask.ac-box h2{margin-bottom:16px}.nx-ask.ac-box p{word-break:keep-all}.ac-table .ac-lock{font-size:13px;color:#a23b2d}.nx-ask.ac-box .lg-ime{margin:6px 0 0;font-size:13px;line-height:1.55;color:#56666b}.nx-ask.ac-box .lg-rule.ac-more{margin-top:8px}.nx-ask.ac-box .lg-rule{margin:-4px 0 0;font-size:13px;line-height:1.6;color:#56666b}.nx-ask.ac-box .lg-err{margin:14px 0 0;font-size:13.5px;line-height:1.6;color:#a23b2d}.nx-ask.ac-box .nx-ask-actions{align-items:center}
 .ac-gap{flex:1}.ac-rows .nx-row span{flex:0 0 104px}.ac-rows .nx-row strong{user-select:text}
 .ac-grades{margin:0 0 16px;padding:0;border:0}.ac-grades legend{padding:0;margin-bottom:7px;font-size:14px;font-weight:600;color:#33424a}
 .ac-grades label{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 13px;border:1px solid #d5dede;font-size:15px;color:#1f2a2e;cursor:pointer}.ac-grades label+label{border-top:0}.ac-grades label:first-of-type{border-radius:9px 9px 0 0}.ac-grades label:last-of-type{border-radius:0 0 9px 9px}
@@ -8691,9 +8695,52 @@ window.NxMerge = Object.freeze({plan, Unsure, wordsOf});
 })();
 
 </script>
+<script id="hangul-keys">
+/* 한글 자판(두벌식)과 영어 자판의 같은 자리
+   - typed: 한글 상태에서 친 글자를 같은 자리의 영어로 바꾼다.  예) 맑은 → akfrdms
+   - hangul: 영어 상태에서 친 글자를 한글 상태에서 쳤을 때의 글자로 바꾼다.  예) akfrdms → 맑은
+   비밀번호를 한글로 쳤는지 영어로 쳤는지 몰라도 로그인할 수 있게 하는 데 쓴다. */
+(() => {
+'use strict';
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', JONG = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const KEY = {ㄱ: 'r', ㄲ: 'R', ㄴ: 's', ㄷ: 'e', ㄸ: 'E', ㄹ: 'f', ㅁ: 'a', ㅂ: 'q', ㅃ: 'Q', ㅅ: 't', ㅆ: 'T', ㅇ: 'd', ㅈ: 'w', ㅉ: 'W', ㅊ: 'c', ㅋ: 'z', ㅌ: 'x', ㅍ: 'v', ㅎ: 'g',
+  ㅏ: 'k', ㅐ: 'o', ㅑ: 'i', ㅒ: 'O', ㅓ: 'j', ㅔ: 'p', ㅕ: 'u', ㅖ: 'P', ㅗ: 'h', ㅛ: 'y', ㅜ: 'n', ㅠ: 'b', ㅡ: 'm', ㅣ: 'l'};
+const PAIR = {ㄳ: 'ㄱㅅ', ㄵ: 'ㄴㅈ', ㄶ: 'ㄴㅎ', ㄺ: 'ㄹㄱ', ㄻ: 'ㄹㅁ', ㄼ: 'ㄹㅂ', ㄽ: 'ㄹㅅ', ㄾ: 'ㄹㅌ', ㄿ: 'ㄹㅍ', ㅀ: 'ㄹㅎ', ㅄ: 'ㅂㅅ', ㅘ: 'ㅗㅏ', ㅙ: 'ㅗㅐ', ㅚ: 'ㅗㅣ', ㅝ: 'ㅜㅓ', ㅞ: 'ㅜㅔ', ㅟ: 'ㅜㅣ', ㅢ: 'ㅡㅣ'};
+const JOIN = Object.fromEntries(Object.entries(PAIR).map(([a, b]) => [b, a])), JAMO = Object.fromEntries(Object.entries(KEY).map(([a, b]) => [b, a]));
+for (const c of 'abcdefghijklmnopqrstuvwxyz') JAMO[c.toUpperCase()] ??= JAMO[c];   // Shift를 눌러도 같은 글자가 나오는 자리
+const keysOf = jamo => [...(PAIR[jamo] || jamo)].map(j => KEY[j] || j).join('');
+function typed(text) {
+  return [...String(text ?? '').normalize('NFC')].map(c => {
+    const n = c.codePointAt(0) - 0xac00;
+    if (n >= 0 && n < 11172) { const t = JONG[n % 28]; return keysOf(CHO[Math.floor(n / 588)]) + keysOf(JUNG[Math.floor(n % 588 / 28)]) + (t === ' ' ? '' : keysOf(t)); }
+    const w = c.codePointAt(0); if (w > 0xff00 && w < 0xff5f) return String.fromCharCode(w - 0xfee0);   // 전각 글자
+    return c === '\u3000' ? ' ' : keysOf(c);
+  }).join('');
+}
+function hangul(text) {
+  let out = '', a = '', b = '', c = '';   // 첫소리·가운뎃소리·끝소리
+  const flush = () => { out += a && b ? String.fromCodePoint(0xac00 + CHO.indexOf(a) * 588 + JUNG.indexOf(b) * 28 + (c ? JONG.indexOf(c) : 0)) : a + b; a = b = c = ''; };
+  for (const ch of String(text ?? '')) {
+    const j = JAMO[ch]; if (!j) { flush(); out += ch; continue; }
+    if (JUNG.includes(j)) {
+      if (c) { const two = PAIR[c], next = two ? two[1] : c; c = two ? two[0] : ''; flush(); a = next; b = j; }
+      else if (b) { const both = JOIN[b + j]; if (both) b = both; else { flush(); b = j; } }
+      else b = j;
+    } else if (a && b) {
+      if (c) { const both = JOIN[c + j]; if (both) c = both; else { flush(); a = j; } }
+      else if (JONG.includes(j)) c = j; else { flush(); a = j; }
+    } else { flush(); a = j; }
+  }
+  flush(); return out;
+}
+window.HangulKeys = Object.freeze({typed, hangul});
+})();
+
+</script>
 <script id="vault-sync">/* 구글 드라이브 저장: 로그인하면 위쪽 ‘저장’은 드라이브에 저장하고 ‘불러오기’는 드라이브에서 가져온다.
    - 자료는 기수(입학연도)마다 명단·내신·모의고사 세 묶음으로 나눠 주고받는다.
-   - 로그인한 표시는 이 창에만 둔다(창을 닫으면 없어진다). 비밀번호와 성적 자료는 브라우저에 저장하지 않는다.
+   - ‘이 컴퓨터에서 계속 로그인’을 켜면 로그인한 표시를 이 컴퓨터의 브라우저에 두고, 끄면 이 창에만 둔다(창을 닫으면 없어진다).
+     비밀번호와 성적 자료는 브라우저에 저장하지 않는다.
    - 자료를 바꿀 때는 기존 관리 도구의 반영 경로(ProjectHost.apply / applyCollection)만 쓴다. */
 (() => {
 'use strict';
@@ -8706,9 +8753,18 @@ const LS = {sync: 'gradeVault.sync.v1', device: 'gradeVault.device.v1'}, SPIN = 
 const encoder = new TextEncoder(), decoder = new TextDecoder();
 const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch { return d; } };
 const write = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+// 로그인한 표시. 계속 로그인이면 이 컴퓨터(localStorage)에, 아니면 이 창(sessionStorage)에 둔다. 비밀번호가 아니라 웹 앱이 준 표시만 둔다.
+const LOGIN = 'gradeVault.login.v1';
 const kept = {
-  get() { try { return JSON.parse(sessionStorage.getItem('gradeVault.login.v1') || 'null'); } catch { return null; } },
-  set(v) { try { if (v) sessionStorage.setItem('gradeVault.login.v1', JSON.stringify(v)); else sessionStorage.removeItem('gradeVault.login.v1'); } catch { /* 저장하지 못해도 이 창에서는 그대로 쓴다. */ } }
+  from(place) { try { const v = JSON.parse(window[place].getItem(LOGIN) || 'null'); return v && typeof v.token === 'string' && v.name ? v : null; } catch { return null; } },
+  put(place, v) { try { if (v) window[place].setItem(LOGIN, JSON.stringify(v)); else window[place].removeItem(LOGIN); } catch { /* 저장하지 못해도 이 창에서는 그대로 쓴다. */ } },
+  get() { return this.from('sessionStorage') || this.from('localStorage'); },
+  set(v) { this.put('sessionStorage', v.keep ? null : v); if (v.keep) this.put('localStorage', v); },
+  // 쓰는 동안 새로 받은 표시. 그 사이 다른 창에서 로그아웃했거나 다른 아이디로 바꿨으면 건드리지 않는다.
+  renew(v) { if (!v.keep || this.from('localStorage')?.name === v.name) this.set(v); },
+  // 더 쓸 수 없게 된 표시만 지운다.
+  drop(v) { if (!v.keep) this.put('sessionStorage', null); else if (this.from('localStorage')?.token === v.token) this.put('localStorage', null); },
+  clear() { this.put('sessionStorage', null); this.put('localStorage', null); }
 };
 for (const k of ['gradeVault.conn.v1', 'gradeVault.role.v1']) write(k, null);   // 예전에 쓰던 연결 코드가 이 PC에 남아 있으면 지운다.
 const STATE = {
@@ -8719,6 +8775,7 @@ const PULL = ['server-only', 'server-ahead', 'both'], PUSH = ['local-only', 'loc
 
 let session = kept.get(), who = null, listing = [], table = [], busy = false, pending = null, lastCheck = 0;
 let checking = !!session, lost = '';   // 위쪽 표시용. lost: ''(괜찮음) · 'net'(인터넷) · 'login'(로그인이 풀림)
+let starting = !!session, opening = null;   // 프로그램을 연 뒤 저장된 자료를 가져오기 시작할 때까지 · 로그인을 확인하는 요청
 let past = null;                       // 예전 저장본을 보고 있을 때 {cohort, items}
 
 /* ---------- 기록: 묶음별로 마지막에 맞춘 판 ---------- */
@@ -8766,15 +8823,19 @@ function trouble(data, action) {
   const e = new Error(text); e.code = data.code || 'error'; e.data = data; return e;
 }
 async function api(action, extra = {}, {quiet = false} = {}) {
-  for (let again = false; ; again = true) {
+  let asked = false, borrowed = false;
+  for (;;) {
     if (!session) throw Object.assign(new Error('먼저 로그인해 주세요.'), {code: 'login'});
     const data = await post({action, token: session.token, ...extra});
-    if (data.ok) { if (data.token && session) { session.token = data.token; kept.set(session); } return data; }
-    if (data.code !== 'login' || again) throw trouble(data, action);
+    if (data.ok) { if (data.token && session) { session.token = data.token; kept.renew(session); } if (data.me && action === 'list') meet(data.me); return data; }
+    if (data.code !== 'login' || asked) throw trouble(data, action);
+    // 같은 컴퓨터의 다른 창에서 비밀번호를 바꿨으면, 그 창이 받아 둔 표시로 이어서 쓴다.
+    const other = session?.keep && !borrowed ? kept.from('localStorage') : null; borrowed = true;
+    if (other && session && other.name === session.name && other.token !== session.token) { session.token = other.token; continue; }
     setLost('login');
     if (quiet) throw trouble(data, action);
-    // 로그인한 지 오래되어 풀렸으면 비밀번호만 다시 받고, 하던 일을 그대로 이어 간다.
-    Progress.hold(); try { await window.NxLogin.again(data.error); } finally { Progress.release(); }
+    // 로그인이 풀렸으면 비밀번호만 다시 받고, 하던 일을 그대로 이어 간다.
+    asked = true; Progress.hold(); try { await window.NxLogin.again(data.error); } finally { Progress.release(); }
   }
 }
 async function streamBytes(bytes, stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
@@ -9097,50 +9158,74 @@ function selectProject(id) {
 
 /* ---------- 로그인 ---------- */
 const norm = v => String(v ?? '').normalize('NFC').trim();
+// 비밀번호는 영어 소문자와 숫자로 맞춘다. 한글 상태에서 쳐도 같은 자리의 영어로 친 것과 같다.
+const keys = pw => window.HangulKeys.typed(norm(pw)).replace(/\s+/g, '').toLowerCase();
 // 비밀번호는 그대로 보내지 않고, 되돌릴 수 없는 값으로 바꿔 보낸다(PBKDF2-SHA256). 웹 앱의 stretch_와 같은 계산이다.
-async function proofOf(id, pw) {
+async function spin(id, text) {
   const subtle = window.crypto?.subtle; if (!subtle) throw new Error('이 브라우저에서는 로그인할 수 없습니다. 크롬이나 엣지로 열어 주세요.');
-  if (!norm(pw)) throw new Error('비밀번호를 적어 주세요.');
-  const key = await subtle.importKey('raw', encoder.encode(norm(pw)), 'PBKDF2', false, ['deriveBits']);
+  const key = await subtle.importKey('raw', encoder.encode(text), 'PBKDF2', false, ['deriveBits']);
   const bits = await subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: encoder.encode(SALT + norm(id)), iterations: SPIN}, key, 256);
   return Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join('');
 }
+// 새로 정하는 비밀번호
+async function fresh(id, pw) { const text = keys(pw); if (!text) throw new Error('비밀번호를 적어 주세요.'); return spin(id, text); }
+// 지금 비밀번호. 예전에 한글이나 대문자로 정해 둔 것도 그대로 쓸 수 있게, 그때 방식으로 계산한 값(alt)을 함께 보낸다.
+async function proofs(id, pw) {
+  const text = keys(pw), raw = norm(pw); if (!raw) throw new Error('비밀번호를 적어 주세요.');
+  const old = [...new Set([raw, window.HangulKeys.hangul(/[a-z]/.test(raw) ? raw : raw.toLowerCase())])].filter(t => t !== text), [proof, ...alt] = await Promise.all([text || raw, ...old].map(t => spin(id, t)));
+  return alt.length ? {proof, alt} : {proof};
+}
 async function ask1(body, timeout = 60000) { const d = await post(body, timeout); if (!d.ok) throw trouble(d, body.action); return d; }
 // 로그인이 되면 이름·권한·자료 목록이 한꺼번에 온다.
-function enter(d) {
-  session = {token: d.token, name: d.me.name, role: d.me.role, cohorts: d.me.cohorts}; kept.set(session);
+function enter(d, keep) {
+  session = {token: d.token, name: d.me.name, role: d.me.role, cohorts: d.me.cohorts, keep: keep === true}; kept.set(session);
   if (d.device) { const all = Object.entries(read(LS.device, {})).filter(([k]) => k !== d.me.name).slice(-9); write(LS.device, Object.fromEntries([...all, [d.me.name, d.device]])); }   // 이 PC에서 로그인한 적이 있다는 표시(맨 뒤가 마지막에 쓴 아이디)
   who = d.me; listing = d.items; lastCheck = Date.now(); lost = ''; checking = false; applyLock();
 }
-async function signIn(id, pw) {
-  id = norm(id); const d = await ask1({action: 'login', id, proof: await proofOf(id, pw), device: read(LS.device, {})[id] || ''});
-  if (d.first) return {first: true, token: d.token, name: d.name};
-  enter(d); return {first: false, name: d.me.name};
+// 쓰는 동안 관리자가 맡은 학년을 바꿨으면 바로 따른다.
+function meet(me) {
+  if (!who || me.name !== who.name || JSON.stringify(me) === JSON.stringify(who)) return;
+  who = me; session.role = me.role; session.cohorts = me.cohorts; kept.renew(session); applyLock();
 }
-async function firstPassword(token, id, pw) { enter(await ask1({action: 'password.first', token, next: await proofOf(id, pw)})); }
-async function changePassword(cur, next) { await api('password', {proof: await proofOf(session.name, cur), next: await proofOf(session.name, next)}); }
+async function signIn(id, pw, keep) {
+  id = norm(id); const d = await ask1({action: 'login', id, ...await proofs(id, pw), device: read(LS.device, {})[id] || '', keep: keep === true});
+  if (d.first) return {first: true, token: d.token, name: d.name};
+  enter(d, keep); return {first: false, name: d.me.name};
+}
+async function firstPassword(token, id, pw, keep) { enter(await ask1({action: 'password.first', token, next: await fresh(id, pw), k: 2, keep: keep === true}), keep); }
+async function changePassword(cur, next) { await api('password', {...await proofs(session.name, cur), next: await fresh(session.name, next), k: 2}); }
+const tell = () => window.dispatchEvent(new Event('vault:state'));
 // 로그인한 뒤: 연 자료가 없으면 저장된 자료를 바로 불러온다. 연 자료가 있으면(PC 파일 등) 알리기만 한다.
 async function begin() {
-  await manager.engine(); await compute(); render();
-  if (!host.catalog().projects.length && table.some(r => r.pull && !graduated(r.cohort))) return load();
+  starting = true; tell();
+  try { await manager.engine(); await compute(); render(); } finally { starting = false; tell(); }
+  if (!host.catalog().projects.length && table.some(r => r.pull && !graduated(r.cohort))) return load(true);
 }
-// 새로 고침했을 때: 이 창에서 로그인해 두었으면 이어서 쓴다.
+// 프로그램을 열었을 때: 로그인해 두었으면 비밀번호를 묻지 않고 이어서 쓴다.
 async function resume() {
-  try { enter(await ask1({action: 'me', token: session.token})); }
-  catch (e) { checking = false; if (e.code === 'login') { session = null; kept.set(null); } chipState(); applyLock(); window.NxLogin.show(e.message); return; }
-  await begin();
+  checking = starting = true; lost = ''; chipState(); tell();
+  try { opening = ask1({action: 'me', token: session.token}); enter(await opening, session.keep); }
+  catch (e) {
+    checking = starting = false;
+    if (e.code === 'login') { kept.drop(session); session = null; lost = ''; applyLock(); window.NxLogin.show(e.message); return; }
+    // 인터넷이 끊겼거나 드라이브가 잠시 안 될 때는 로그인을 풀지 않고, 다시 해 볼 수 있게 한다.
+    lost = 'net'; applyLock(); window.NxLogin.offline(e.message, resume); return;
+  }
+  finally { opening = null; }
+  window.NxLogin.hide(); begin().catch(fail);
 }
 let bye = false;
 function logout(sure = false) {
   const unsaved = window.FileSession.state().dirty || host.pendingInputs().length > 0 || window.ModalDraft?.changed?.() === true;
-  if (!sure && !confirm(unsaved ? '저장하지 않은 내용이 있습니다. 로그아웃하면 사라집니다.\n그래도 로그아웃할까요?' : '로그아웃할까요?')) return false;
-  kept.set(null); session = null;
+  if (!sure && !confirm(unsaved ? '저장하지 않은 내용이 있습니다. 로그아웃하면 사라집니다.\n그래도 로그아웃할까요?' : '로그아웃하면 다음에 열 때 비밀번호를 적어야 합니다.\n로그아웃할까요?')) return false;
+  kept.clear(); session = null;
   bye = true; window.removeEventListener('beforeunload', leaving); location.reload(); return true;                                    // 위에서 이미 물었으므로 창을 떠날 때 또 묻지 않는다.
 }
 async function ensureOnline() {
+  if (opening) await opening.catch(() => {});
   if (who) return;
   if (!session) throw new Error('먼저 로그인해 주세요.');
-  try { enter(await ask1({action: 'me', token: session.token})); }
+  try { enter(await ask1({action: 'me', token: session.token}), session.keep); }
   catch (e) { if (e.code !== 'login') throw e; Progress.hold(); try { await window.NxLogin.again(e.message); } finally { Progress.release(); } }
 }
 async function refresh(full, options) {
@@ -9389,9 +9474,10 @@ function save() {
     return saveCohort(cohort);
   });
 }
-function load() {
+// just: 방금 로그인하면서 목록을 받았으면 다시 받지 않는다.
+function load(just) {
   return run('불러오기', async () => {
-    idle(); await ensureOnline(); await refresh();
+    idle(); await ensureOnline(); if (just !== true || Date.now() - lastCheck > 15000) await refresh();
     // 졸업한 학년은 설정의 ‘드라이브 자료’에서 따로 불러온다.
     const notes = [], fresh = table.filter(r => !r.local && !r.duplicate && r.pull && !graduated(r.cohort)).map(r => r.cohort), hadCurrent = !!host.current();
     for (const cohort of fresh) { const n = await pullNew(cohort, true); if (n) notes.push(n); }
@@ -9537,11 +9623,12 @@ function mount() {
   // 창으로 돌아왔을 때 가끔 새 내용이 있는지 확인한다(자동으로 불러오지는 않는다).
   window.addEventListener('focus', () => { if (who && !busy && !lost && Date.now() - lastCheck > 90000) refresh(false, {quiet: true}).catch(() => {}); });
   if (session) resume().catch(fail);
+  else if ($('nxLogin').hidden) { kept.clear(); window.NxLogin.show(); }   // 남아 있던 표시를 읽을 수 없으면 로그인부터
 }
 window.Vault = Object.freeze({
-  open, save, load, viewers, viewer, takesFiles: () => !!session, connected: () => !!who, role, admin, state: () => ({who, table, busy, lost, past}),
+  open, save, load, viewers, viewer, takesFiles: () => !!session, connected: () => !!who, role, admin, state: () => ({who, table, busy, lost, past, starting}),
   progress: () => ({active: Progress.active(), visible: Progress.visible(), steps: Progress.steps()}),
-  signIn, firstPassword, changePassword, begin, logout, bye: () => bye, proofOf, norm, api, name: () => session?.name || '', schoolYear, graduated,
+  signIn, firstPassword, changePassword, begin, logout, bye: () => bye, fresh, proofs, keys, norm, api, name: () => session?.name || '', keep: () => session?.keep === true, schoolYear, graduated,
   cohorts: () => [...new Set(listing.map(i => i.cohort))]
 });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
@@ -9549,8 +9636,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script>
 <script id="nx-login">
 /* 로그인 화면과 아이디 관리
-   - 로그인하기 전에는 화면 전체를 가린다. 로그인한 표시는 이 창에만 두므로, 프로그램을 열 때마다 로그인한다(새로 고침은 그대로 이어진다).
-   - 비밀번호는 어디에도 저장하지 않는다. 처음 비밀번호(임시 비밀번호)로 들어오면 새 비밀번호를 정해야 쓸 수 있다.
+   - 로그인하기 전에는 화면 전체를 가린다. ‘이 컴퓨터에서 계속 로그인’을 켜 두면 다음부터는 로그인 화면 없이 바로 열린다.
+   - 비밀번호는 숫자와 영어로만 정한다. 한글 상태에서 쳐도 같은 자리의 영어로 들어간다. 비밀번호는 어디에도 저장하지 않는다.
+   - 학년 담당은 관리자가 만들어 준 번호를 그대로 쓴다. 관리자가 임시 비밀번호로 들어오면 새 비밀번호를 정해야 쓸 수 있다.
    - 아이디 관리와 관리자 넘기기는 관리자에게만 보인다. 감춰도 웹 앱이 요청마다 한 번 더 확인한다. */
 (() => {
 'use strict';
@@ -9563,44 +9651,62 @@ const layer = $('nxLogin'), home = $('nxLoginForm');
 const front = () => [...document.querySelectorAll('dialog:modal')].at(-1) || document.body;
 
 /* ---------- 칸 ---------- */
-// 비밀번호 칸은 글자를 가린 보통 칸이다. 브라우저의 비밀번호 칸에서는 한글이 입력되지 않는다.
+// 비밀번호 칸은 글자를 가린 보통 칸이다. 브라우저의 비밀번호 칸을 쓰면 ‘비밀번호를 저장할까요?’ 같은 창이 떠서 여럿이 쓰는 컴퓨터에 비밀번호가 남을 수 있다.
 function hideable(input, eye) {
   eye.addEventListener('click', () => { const hidden = input.classList.toggle('lg-pw'); eye.textContent = hidden ? '보기' : '가리기'; input.focus(); });
   for (const name of ['copy', 'cut']) input.addEventListener(name, e => { if (input.classList.contains('lg-pw')) e.preventDefault(); });
+}
+// 한글 상태에서 치고 있으면 알려 준다. 칸의 글자는 바꾸지 않는다(치는 중에 바꾸면 글자가 꼬인다).
+function tellHangul(input, line, eye) {
+  const draw = () => {
+    const on = /[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(input.value); line.hidden = !on; if (!on) return;
+    line.textContent = input.classList.contains('lg-pw') ? '한글로 치고 있습니다. 그대로 쳐도 같은 자리의 영어로 들어갑니다.' : '한글로 치고 있습니다. 영어로는 ‘' + V().keys(input.value) + '’입니다.';
+  };
+  input.addEventListener('input', draw); eye?.addEventListener('click', draw); return draw;
 }
 let serial = 0;
 function field(label, {secret = false, value = '', hint = '', max = 60} = {}) {
   const wrap = el('div', null, 'lg-field'), l = el('label', label), box = el('div', null, 'lg-in'), input = el('input');
   input.type = 'text'; input.id = 'lgf' + (++serial); l.htmlFor = input.id; input.value = value; input.placeholder = hint; input.maxLength = max;
   input.autocomplete = 'off'; input.spellcheck = false; input.setAttribute('autocapitalize', 'off');
-  box.append(input); if (secret) { input.classList.add('lg-pw'); const eye = btn('보기', 'lg-eye'); eye.tabIndex = -1; hideable(input, eye); box.append(eye); }
-  wrap.append(l, box); return {wrap, input};
+  box.append(input); wrap.append(l, box);
+  if (secret) { input.classList.add('lg-pw'); const eye = btn('보기', 'lg-eye'), line = el('p', '', 'lg-ime'); line.hidden = true; eye.tabIndex = -1; hideable(input, eye); tellHangul(input, line, eye); box.append(eye); wrap.append(line); }
+  return {wrap, input, box};
 }
-/* 새 비밀번호를 정할 때의 규칙. 괜찮으면 빈 글자를 돌려준다. */
-const EASY = ['qwer', 'asdf', 'zxcv', 'password', 'passw0rd', 'iloveyou', 'admin', '1q2w3e4r', 'q1w2e3r4', '비밀번호', '보문고', 'bomun'];
-function weak(pw, id, old) {
-  const p = V().norm(pw), low = p.toLowerCase(), chars = [...low];
-  if (chars.length < 8) return '8자 이상으로 정해 주세요.';
-  const name = V().norm(id).toLowerCase(), plain = name.replace(/[\d\s().-]+$/, '') || name;
-  if (name && low.includes(plain)) return '비밀번호에 성함을 넣지 말아 주세요. 다른 사람이 맞히기 쉽습니다.';
-  if (old && p === V().norm(old)) return '처음 받은 비밀번호와 다르게 정해 주세요.';
-  if (/^\d+$/.test(p)) return '숫자만으로는 정할 수 없습니다. 한글이나 영문을 섞어 주세요.';
-  const step = chars.slice(1).map((c, i) => c.codePointAt(0) - chars[i].codePointAt(0));
-  if (new Set(chars).size < 4 || step.every(d => d === 1) || step.every(d => d === -1)) return '너무 쉬운 비밀번호입니다. 다르게 정해 주세요.';
-  const rest = EASY.reduce((s, w) => s.split(w).join(''), low).replace(/(?:0123|1234|2345|3456|4567|5678|6789|7890|4321|1111|0000)\d*/g, '');
-  if ([...rest].length < 3) return '너무 쉬운 비밀번호입니다. 다르게 정해 주세요.';
+/* 새 비밀번호를 정할 때의 규칙. 괜찮으면 빈 글자를 돌려준다. boss: 관리자(모든 학년의 성적을 보므로 더 길게 정한다) */
+const LINES = ['01234567890', 'abcdefghijklmnopqrstuvwxyz', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'].flatMap(t => [t, [...t].reverse().join('')]);
+const OFTEN = new Set(['1004', '2580', '0852', '7942', '1357', '2468', '3579', '1379', '1472', '3690']);
+const EASY = ['qwerty', 'qwer', 'asdf', 'zxcv', 'password', 'passw0rd', 'iloveyou', 'admin', '1q2w3e4r', 'q1w2e3r4', '1q2w3e', 'qlalfqjsgh', 'qhansrh', 'bomun', 'teacher', 'school'];   // qlalfqjsgh: 비밀번호, qhansrh: 보문고
+function easy(p) {
+  return LINES.some(t => t.includes(p)) || /^(.)\1*$/.test(p) || /^(..+?)\1+$/.test(p) || /^(\d)\1(\d)\2$/.test(p) || /^(19[4-9]\d|20[0-3]\d)$/.test(p) || OFTEN.has(p);
+}
+function weak(pw, {boss = false, id = '', old = ''} = {}) {
+  const p = V().keys(pw), name = V().keys(id).replace(/[^a-z0-9]/g, ''), plain = name.replace(/\d+$/, '') || name;
+  if (!p) return '새 비밀번호를 적어 주세요.';
+  if (!/^[a-z0-9]+$/.test(p)) return '비밀번호는 숫자와 영어로만 정할 수 있습니다.';
+  if (p.length < (boss ? 8 : 4)) return boss ? '관리자 비밀번호는 8자 이상으로 정해 주세요.' : '4자리 이상으로 정해 주세요.';
+  if (boss && !(/[a-z]/.test(p) && /\d/.test(p))) return '관리자 비밀번호에는 영어와 숫자를 모두 넣어 주세요.';
+  if (plain.length > 2 && p.includes(plain)) return '비밀번호에 성함을 넣지 말아 주세요. 다른 사람이 맞히기 쉽습니다.';
+  if (old && p === V().keys(old)) return '방금 로그인한 비밀번호와 다르게 정해 주세요.';
+  const rest = EASY.reduce((t, w) => t.split(w).join(''), p).replace(/(?:0123|1234|2345|3456|4567|5678|6789|7890|9876|8765|7654|6543|5432|4321|3210|0000|1111)\d*/g, '');
+  if (easy(p) || rest.length < (boss ? 3 : 1) || boss && new Set(p).size < 4) return boss ? '맞히기 쉬운 비밀번호입니다. 다르게 정해 주세요.' : '맞히기 쉬운 비밀번호입니다. 1234나 0000, 태어난 해 같은 번호는 쓸 수 없습니다.';
   return '';
 }
-const RULE = '8자 이상이고 한글도 됩니다. 성함이나 처음 받은 비밀번호와는 달라야 합니다.';
-function pairError(a, b, id, old) {
-  const bad = weak(a.value, id, old); if (bad) { a.focus(); return bad; }
-  if (V().norm(a.value) !== V().norm(b.value)) { b.focus(); b.select(); return '두 칸에 적은 비밀번호가 서로 다릅니다.'; }
+const RULE = {boss: '영어와 숫자를 섞어 8자 이상으로 정합니다.', grade: '숫자 4자리 이상이면 됩니다. 영어를 섞어도 됩니다.'};
+function pairError(a, b, how) {
+  const bad = weak(a.value, how); if (bad) { a.focus(); return bad; }
+  if (V().keys(a.value) !== V().keys(b.value)) { b.focus(); b.select(); return '두 칸에 적은 비밀번호가 서로 다릅니다.'; }
   return '';
 }
 
 /* ---------- 로그인 화면 ---------- */
 let waiting = null;      // 쓰던 중에 다시 로그인하는 경우 {promise, resolve, reject}
 let working = false;
+const ASK = '비밀번호를 모르시면 교육연구부에 문의해 주세요.';
+// ‘이 컴퓨터에서 계속 로그인’의 체크를 뺐으면 이 컴퓨터에서는 다음에도 빼 둔다(교실 컴퓨터).
+const keepBox = $('nxLoginKeep'), KEEP = 'gradeVault.keep.v1';
+function rememberKeep(on) { try { if (on) localStorage.removeItem(KEEP); else localStorage.setItem(KEEP, 'false'); } catch { /* 저장하지 못하면 다음에 다시 고른다. */ } }
+const lastName = () => { try { return Object.keys(JSON.parse(localStorage.getItem('gradeVault.device.v1') || '{}')).pop() || ''; } catch { return ''; } };
 const errorOf = form => form.querySelector('.lg-err');
 function say(form, text) { const n = errorOf(form); n.textContent = text || ''; n.hidden = !text; }
 // 화면에 카드를 하나만 둔다.
@@ -9618,7 +9724,7 @@ function open(over) {
 }
 function close() {
   layer.hidden = true; document.documentElement.classList.remove('lg-on'); if (layer.parentElement !== document.body) document.body.append(layer);
-  const pw = $('nxLoginPw'); pw.value = ''; pw.classList.add('lg-pw'); $('nxLoginEye').textContent = '보기'; card(home);
+  const pw = $('nxLoginPw'); pw.value = ''; pw.classList.add('lg-pw'); $('nxLoginEye').textContent = '보기'; $('nxLoginIme').hidden = true; card(home);
 }
 function finish() {
   close();
@@ -9626,6 +9732,7 @@ function finish() {
   Promise.resolve(V().begin()).catch(e => notice(e.message || String(e), true));
 }
 function show(message = '') {
+  const id = $('nxLoginId'); if (!id.value.trim()) id.value = lastName();
   card(home); open(false); say(home, message); focusHome();
 }
 const focusHome = () => { const id = $('nxLoginId'), pw = $('nxLoginPw'); (id.value.trim() ? pw : id).focus(); };
@@ -9633,21 +9740,22 @@ async function signIn() {
   const id = $('nxLoginId'), pw = $('nxLoginPw');
   if (!id.value.trim()) { say(home, '아이디를 적어 주세요. 선생님 성함이 아이디입니다.'); id.focus(); return; }
   if (!pw.value.trim()) { say(home, '비밀번호를 적어 주세요.'); pw.focus(); return; }
-  const typed = pw.value; let r = null;
-  if (await submit(home, $('nxLoginGo'), '확인 중…', async () => { r = await V().signIn(id.value, typed); }) === false) { pw.focus(); pw.select(); return; }
-  if (r?.first) first(r, typed); else if (r) finish();
+  const typed = pw.value, keep = keepBox.checked; let r = null;
+  if (await submit(home, $('nxLoginGo'), '확인 중…', async () => { r = await V().signIn(id.value, typed, keep); }) === false) { pw.focus(); pw.select(); return; }
+  if (r) rememberKeep(keep);
+  if (r?.first) first(r, typed, keep); else if (r) finish();
 }
-// 처음 비밀번호(임시 비밀번호)로 들어왔을 때
-function first(r, temp) {
+// 관리자가 임시 비밀번호로 들어왔거나, 관리자를 넘겨받고 처음 들어왔을 때
+function first(r, temp, keep) {
   const form = el('form', null, 'lg-card'), a = field('새 비밀번호', {secret: true}), b = field('한 번 더 적기', {secret: true}), err = el('p', '', 'lg-err'), go = el('button', '비밀번호 정하기', 'primary');
   err.hidden = true; err.setAttribute('role', 'alert'); go.type = 'submit'; form.id = 'nxFirstForm'; form.autocomplete = 'off';
-  form.append(el('h1', '새 비밀번호 정하기'), el('p', '처음 받은 비밀번호는 한 번만 쓸 수 있습니다. 앞으로 쓸 비밀번호를 정해 주세요.', 'lg-lead'), a.wrap, b.wrap, el('p', RULE, 'lg-rule'), err, go);
+  form.append(el('h1', '관리자 비밀번호 정하기'), el('p', '방금 쓴 비밀번호는 더 쓸 수 없습니다. 앞으로 쓸 관리자 비밀번호를 정해 주세요.', 'lg-lead'), a.wrap, b.wrap, el('p', RULE.boss + ' 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.', 'lg-rule'), err, go);
   form.addEventListener('submit', async e => {
-    e.preventDefault(); const bad = pairError(a.input, b.input, r.name, temp); if (bad) { say(form, bad); return; }
+    e.preventDefault(); const bad = pairError(a.input, b.input, {boss: true, id: r.name, old: temp}); if (bad) { say(form, bad); return; }
     let lateBy = false;
-    const ok = await submit(form, go, '정하는 중…', async () => { try { await V().firstPassword(r.token, r.name, a.input.value); } catch (x) { if (x.code === 'login') lateBy = true; throw x; } });
+    const ok = await submit(form, go, '정하는 중…', async () => { try { await V().firstPassword(r.token, r.name, a.input.value, keep); } catch (x) { if (x.code === 'login') lateBy = true; throw x; } });
     if (ok) { finish(); return; }
-    if (!lateBy) return; const late = '시간이 오래 지나 처음부터 다시 해야 합니다. 처음 받은 비밀번호로 다시 로그인해 주세요.'; if (waiting) askAgain(late); else show(late);
+    if (!lateBy) return; const late = '시간이 오래 지났습니다. 방금 쓴 비밀번호로 다시 로그인해 주세요.'; if (waiting) askAgain(late); else show(late);
   });
   card(form); a.input.focus();
 }
@@ -9661,15 +9769,29 @@ function askAgain(message) {
   const name = V().name(), form = el('form', null, 'lg-card'), pw = field('비밀번호', {secret: true}), err = el('p', '', 'lg-err'), go = el('button', '로그인', 'primary'), foot = el('p', null, 'lg-foot');
   err.hidden = true; err.setAttribute('role', 'alert'); go.type = 'submit'; form.id = 'nxAgainForm'; form.autocomplete = 'off';
   const who = el('div', null, 'lg-who'); who.append(el('span', '아이디'), el('strong', name));
-  foot.append(btn('로그인하지 않고 돌아가기', 'lg-link', () => { if (working) return; const w = waiting; waiting = null; close(); w.reject(Object.assign(new Error('로그인하지 않았습니다. 입력한 내용은 그대로 있습니다.'), {code: 'login'})); }), el('br'), btn('다른 아이디로 로그인', 'lg-link', () => { if (!working) V().logout(); }));
-  form.append(el('h1', '다시 로그인해 주세요'), el('p', (message || '로그인한 지 오래되어 다시 로그인해야 합니다.') + ' 화면에 있던 내용은 그대로 있습니다.', 'lg-lead'), who, pw.wrap, err, go, foot);
+  foot.append(ASK, el('br'), btn('로그인하지 않고 돌아가기', 'lg-link', () => { if (working) return; const w = waiting; waiting = null; close(); w.reject(Object.assign(new Error('로그인하지 않았습니다. 입력한 내용은 그대로 있습니다.'), {code: 'login'})); }), el('br'), btn('다른 아이디로 로그인', 'lg-link', () => { if (!working) V().logout(); }));
+  form.append(el('h1', '다시 로그인해 주세요'), el('p', (message || '로그인이 풀려 다시 로그인해야 합니다.') + ' 화면에 있던 내용은 그대로 있습니다.', 'lg-lead'), who, pw.wrap, err, go, foot);
   form.addEventListener('submit', async e => {
     e.preventDefault(); if (!pw.input.value.trim()) { say(form, '비밀번호를 적어 주세요.'); pw.input.focus(); return; }
-    const typed = pw.input.value; let r = null;
-    if (await submit(form, go, '확인 중…', async () => { r = await V().signIn(name, typed); }) === false) { pw.input.focus(); pw.input.select(); return; }
-    if (r?.first) first(r, typed); else if (r) finish();
+    const typed = pw.input.value, keep = V().keep(); let r = null;
+    if (await submit(form, go, '확인 중…', async () => { r = await V().signIn(name, typed, keep); }) === false) { pw.input.focus(); pw.input.select(); return; }
+    if (r?.first) first(r, typed, keep); else if (r) finish();
   });
   open(true); card(form); pw.input.focus();
+}
+// 로그인해 두었는데 프로그램을 열 때 드라이브에 연결되지 않은 경우. 로그인은 그대로 두고 다시 해 보게 한다.
+function offline(message, retry) {
+  const now = $('nxOfflineForm'); if (now && !layer.hidden) { say(now, message); return; }
+  const form = el('form', null, 'lg-card'), err = el('p', '', 'lg-err'), go = el('button', '다시 연결', 'primary'), foot = el('p', null, 'lg-foot');
+  err.setAttribute('role', 'alert'); go.type = 'submit'; form.id = 'nxOfflineForm'; form.autocomplete = 'off';
+  foot.append(btn('연결하지 않고 PC 파일 열기', 'lg-link', openFile), el('br'), btn('다른 아이디로 로그인', 'lg-link', () => { if (!working) V().logout(); }));
+  form.append(el('h1', '드라이브에 연결하지 못했습니다'), el('p', V().name() + ' 선생님의 로그인은 그대로 있습니다. 잠시 뒤 아래 단추를 눌러 다시 연결해 주세요.', 'lg-lead'), err, go, foot);
+  form.addEventListener('submit', e => { e.preventDefault(); submit(form, go, '연결하는 중…', retry); });
+  open(false); card(form); say(form, message); go.focus();
+}
+function openFile() {
+  if (working) return; close();
+  try { window.FileSession.openPicker({local: true}); } catch (e) { notice(e.message || String(e), true); }
 }
 // 가려진 뒤쪽으로 초점이 넘어가지 않게 한다.
 function ring(box, e) {
@@ -9725,14 +9847,15 @@ function menu(anchor) {
   box.firstChild.focus();
 }
 async function password() {
-  const now = field('지금 비밀번호', {secret: true}), a = field('새 비밀번호', {secret: true}), b = field('한 번 더 적기', {secret: true}), name = V().name();
-  const done = await pop({title: '비밀번호 바꾸기', id: 'acPassword', ok: '바꾸기', body: [now.wrap, a.wrap, b.wrap, para('8자 이상이고 한글도 됩니다. 성함과는 달라야 합니다.', 'lg-rule')], run: async () => {
+  const now = field('지금 비밀번호', {secret: true}), a = field('새 비밀번호', {secret: true}), b = field('한 번 더 적기', {secret: true}), name = V().name(), boss = V().admin();
+  const done = await pop({title: '비밀번호 바꾸기', id: 'acPassword', ok: '바꾸기', body: [now.wrap, a.wrap, b.wrap, para(RULE[boss ? 'boss' : 'grade'], 'lg-rule'),
+    para('다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 새로 정한 비밀번호는 ' + (boss ? '아무도' : '관리자도') + ' 볼 수 없습니다. 바꾸고 나면 다른 컴퓨터에서는 다시 로그인해야 합니다.', 'lg-rule ac-more')], run: async () => {
     if (!now.input.value.trim()) { now.input.focus(); throw new Error('지금 비밀번호를 적어 주세요.'); }
-    const bad = pairError(a.input, b.input, name, ''); if (bad) throw new Error(bad);
-    if (V().norm(a.input.value) === V().norm(now.input.value)) throw new Error('지금 비밀번호와 다르게 정해 주세요.');
+    const bad = pairError(a.input, b.input, {boss, id: name}); if (bad) throw new Error(bad);
+    if (V().keys(a.input.value) === V().keys(now.input.value)) throw new Error('지금 비밀번호와 다르게 정해 주세요.');
     await V().changePassword(now.input.value, a.input.value); return true;
   }});
-  if (done) notice('비밀번호를 바꿨습니다. 다음부터 새 비밀번호로 로그인하세요.');
+  if (done) notice('비밀번호를 바꿨습니다. 다음에 로그인할 때는 새 비밀번호를 적으세요.');
 }
 
 /* ---------- 아이디 관리(관리자) ---------- */
@@ -9746,18 +9869,25 @@ function when(at) {
 }
 const gradeText = c => { const g = V().schoolYear() - c + 1; return g > 3 ? '졸업' : g < 1 ? '다음 1학년' : g + '학년'; };
 const cohortsText = u => u.role === '관리' ? '모든 학년' : [...u.cohorts].sort((a, b) => b - a).map(c => c + ' 입학생' + (V().graduated(c) ? '(졸업)' : '')).join(', ');
-// 처음 비밀번호: 불러 주거나 받아 적기 쉽게 우리말 낱말 둘과 숫자로 만든다(Apps Script의 tempWord_와 같은 낱말).
-const WORD_A = ['푸른', '맑은', '높은', '너른', '고운', '환한', '깊은', '밝은', '하얀', '붉은', '노란', '작은', '넓은', '따뜻한', '시원한', '부드러운', '조용한', '단단한', '반듯한', '넉넉한', '새파란', '싱그런', '포근한', '산뜻한', '우뚝한', '느긋한', '씩씩한', '다정한', '든든한', '또렷한', '잔잔한', '반가운'];
-const WORD_B = ['언덕', '바다', '하늘', '들판', '나무', '아침', '구름', '바람', '강물', '돌담', '마당', '호수', '노을', '달빛', '햇살', '이슬', '숲길', '파도', '등대', '정원', '우물', '다리', '기차', '연필', '공책', '책상', '창문', '지붕', '단풍', '눈꽃', '새벽', '저녁'];
-function tempWord() { const r = crypto.getRandomValues(new Uint32Array(3)); return WORD_A[r[0] % 32] + WORD_B[r[1] % 32] + String(1000 + r[2] % 9000); }
+// 선생님께 드릴 번호: 숫자 네 자리를 아무거나 뽑는다. 1234처럼 맞히기 쉬운 번호는 건너뛴다.
+function pin() { for (;;) { const n = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000); if (!easy(n)) return n; } }
+function pinField() {
+  const f = field('비밀번호', {value: pin(), max: 20}), line = el('p', '', 'lg-ime'); f.input.inputMode = 'numeric'; f.input.classList.add('ac-pin'); line.hidden = true;
+  const other = btn('다른 번호', 'lg-eye', () => { f.input.value = pin(); draw(); f.input.focus(); }), draw = tellHangul(f.input, line);
+  f.box.append(other); f.wrap.append(line);
+  // 쓸 수 있는 번호인지 보고, 저장될 글자(영어 소문자·숫자)를 돌려준다.
+  f.take = id => { const p = V().keys(f.input.value), bad = p ? weak(p, {id}) : '비밀번호를 적거나 ‘다른 번호’를 눌러 주세요.'; if (bad) { f.input.focus(); throw new Error(bad); } return p; };
+  return f;
+}
 function message(id, pw, renewed) {
   const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname.replace(/index\.html?$/, '') : '';
-  return ['성적자료 관리 프로그램 ' + (renewed ? '임시 비밀번호를' : '아이디를') + ' 보내 드립니다.', url ? '주소: ' + url : '', '아이디: ' + id, (renewed ? '임시' : '처음') + ' 비밀번호: ' + pw, '로그인하면 새 비밀번호를 정하는 화면이 나옵니다.'].filter(Boolean).join('\n');
+  return ['성적자료 관리 프로그램 ' + (renewed ? '비밀번호를 새로' : '아이디를') + ' 보내 드립니다.', url ? '주소: ' + url : '', '아이디: ' + id, '비밀번호: ' + pw,
+    '한 번 로그인하면 다음부터는 바로 열립니다. 교실처럼 여럿이 쓰는 컴퓨터에서는 ‘이 컴퓨터에서 계속 로그인’의 체크를 빼고 로그인해 주세요.'].filter(Boolean).join('\n');
 }
 function given(user, pw, renewed) {
-  const text = message(user.id, pw, renewed), word = (renewed ? '임시' : '처음') + ' 비밀번호';
-  return pop({title: user.id + ' 선생님' + (renewed ? '의 임시 비밀번호를 만들었습니다' : ' 아이디를 만들었습니다'), id: 'acGiven', wide: true, ok: '메신저로 보낼 글 복사', cancel: '닫기',
-    body: [rows([['아이디', user.id], [word, pw], ...(renewed ? [] : [['맡은 학년', cohortsText(user)]])]), para(word + '는 이 창을 닫으면 다시 볼 수 없습니다. 선생님이 ' + (renewed ? '이 비밀번호로' : '처음') + ' 로그인하면 새 비밀번호를 정하는 화면이 나옵니다.')],
+  const text = message(user.id, pw, renewed);
+  return pop({title: user.id + ' 선생님' + (renewed ? '의 새 비밀번호를 만들었습니다' : ' 아이디를 만들었습니다'), id: 'acGiven', wide: true, ok: '메신저로 보낼 글 복사', cancel: '닫기',
+    body: [rows([['아이디', user.id], ['비밀번호', pw], ...(renewed ? [] : [['맡은 학년', cohortsText(user)]])]), para('비밀번호는 이 창을 닫으면 다시 볼 수 없습니다. 선생님이 비밀번호를 물어보면 목록의 ‘새 비밀번호’로 다시 만들어 주세요.')],
     run: async () => { if (!await copy(text)) throw new Error('복사하지 못했습니다. 위의 내용을 직접 적어 보내 주세요.'); const b = document.querySelector('#acGiven .nx-ask-actions .primary'); setTimeout(() => { if (b) b.textContent = '복사했습니다'; }, 0); setTimeout(() => { if (b?.isConnected) b.textContent = '메신저로 보낼 글 복사'; }, 2500); }});
 }
 function gradePicks(have = []) {
@@ -9767,13 +9897,14 @@ function gradePicks(have = []) {
   return {box, get: () => { const v = marks.filter(i => i.checked).map(i => Number(i.value)); if (!v.length) throw new Error('맡은 학년을 하나 이상 고르세요.'); return v; }};
 }
 function lines(list, cls) { const td = el('td', null, cls); list.forEach((t, i) => { if (i) td.append(el('br')); td.append(t); }); return td; }
+function last(u) { const td = el('td', when(u.last), 'm'); if (u.on && u.locked) td.append(el('br'), el('span', '비밀번호를 틀려 잠김', 'ac-lock')); return td; }
 const take = d => { if (d.users) { list.users = d.users; list.error = ''; } draw(true); return d; };
 async function make() {
-  const name = field('선생님 성함', {max: 20}), picks = gradePicks(); let pw = '';
-  const user = await pop({title: '아이디 만들기', id: 'acMake', ok: '만들기', body: [name.wrap, picks.box, para('선생님 성함이 아이디가 됩니다. 맡은 학년의 명단을 보고 모의고사 성적을 넣을 수 있고, 내신 성적은 보이지 않습니다.', 'lg-rule')], run: async () => {
+  const name = field('선생님 성함', {max: 20}), picks = gradePicks(), num = pinField(); let pw = '';
+  const user = await pop({title: '아이디 만들기', id: 'acMake', ok: '만들기', body: [name.wrap, picks.box, num.wrap, para('성함이 아이디가 됩니다. 비밀번호는 그대로 쓰거나 고쳐서 정하세요.', 'lg-rule'), para('맡은 학년의 명단을 보고 모의고사 성적을 넣을 수 있습니다. 내신 성적은 보이지 않습니다.', 'lg-rule ac-more')], run: async () => {
     const id = V().norm(name.input.value); if (!id) { name.input.focus(); throw new Error('선생님 성함을 적어 주세요.'); }
-    const cohorts = picks.get(); pw = tempWord();
-    return take(await V().api('user.add', {id, cohorts, proof: await V().proofOf(id, pw)})).user;
+    const cohorts = picks.get(); pw = num.take(id);
+    return take(await V().api('user.add', {id, cohorts, proof: await V().fresh(id, pw), k: 2})).user;
   }});
   if (user) await given(user, pw, false);
 }
@@ -9787,23 +9918,30 @@ async function remove(u) {
   if (await pop({title: u.id + ' 선생님 아이디를 지울까요?', id: 'acRemove', ok: '지우기', body: [para('목록에서 없어집니다. 이 선생님이 저장한 성적은 그대로 남습니다.')], run: async () => { take(await V().api('user.del', {uid: u.uid})); return true; }})) notice(u.id + ' 선생님 아이디를 지웠습니다.');
 }
 async function renew(u) {
-  let pw = '';
-  const user = await pop({title: '임시 비밀번호 만들기', id: 'acTemp', ok: '만들기', body: [para(u.id + ' 선생님의 지금 비밀번호는 더 쓸 수 없게 되고, 새로 만든 임시 비밀번호로 로그인해 비밀번호를 다시 정하게 됩니다.')], run: async () => { pw = tempWord(); return take(await V().api('user.temp', {uid: u.uid, proof: await V().proofOf(u.id, pw)})).user; }});
+  const num = pinField(); let pw = '';
+  const user = await pop({title: u.id + ' 선생님의 새 비밀번호', id: 'acTemp', ok: '만들기', body: [num.wrap, para('그대로 쓰거나 고쳐서 정하세요. 만들고 나면 전에 쓰던 비밀번호는 쓸 수 없고, 로그인해 둔 컴퓨터에서도 새 비밀번호로 다시 로그인해야 합니다.' + (u.locked ? ' 잠긴 것도 함께 풀립니다.' : ''), 'lg-rule')], run: async () => {
+    pw = num.take(u.id); return take(await V().api('user.temp', {uid: u.uid, proof: await V().fresh(u.id, pw), k: 2})).user;
+  }});
   if (user) await given(user, pw, true);
+}
+// 비밀번호를 여러 번 틀려 잠긴 것을 푼다. 비밀번호는 그대로다.
+async function unlock(u, b) {
+  b.disabled = true;
+  try { take(await V().api('user.unlock', {uid: u.uid})); notice(u.id + ' 선생님 아이디의 잠금을 풀었습니다. 비밀번호는 그대로입니다. 선생님이 비밀번호를 모르면 ‘새 비밀번호’를 만들어 주세요.'); } catch (e) { b.disabled = false; notice(e.message || String(e), true); }
 }
 async function reuse(u, b) {
   b.disabled = true;
   try { take(await V().api('user.set', {uid: u.uid, on: true})); notice(u.id + ' 선생님 아이디를 다시 쓸 수 있습니다.'); } catch (e) { b.disabled = false; notice(e.message || String(e), true); }
 }
 async function handover() {
-  const able = (list.users || []).filter(u => u.role !== '관리' && u.on && !u.first);
+  const able = (list.users || []).filter(u => u.role !== '관리' && u.on && !u.first && u.last);
   if (!able.length) { await pop({title: '관리자 넘기기', id: 'acHand', cancel: '', body: [para('넘길 수 있는 선생님이 아직 없습니다. 새 담당 선생님의 아이디를 먼저 만들고, 그 선생님이 한 번 로그인한 뒤에 넘길 수 있습니다.')]}); return; }
   if (window.FileSession?.state().dirty || window.ProjectHost?.pendingInputs().length) { await pop({title: '관리자 넘기기', id: 'acHand', cancel: '', body: [para('저장하지 않은 내용이 있습니다. 위쪽의 ‘저장’을 누른 뒤 다시 해 주세요.')]}); return; }
   const wrap = el('div', null, 'lg-field'), l = el('label', '새 관리자'), box = el('div', null, 'lg-in'), pick = el('select'), pw = field('지금 비밀번호', {secret: true}); pick.id = 'acHandTo'; l.htmlFor = pick.id;
   for (const u of able) { const o = el('option', u.id); o.value = u.uid; pick.append(o); } box.append(pick); wrap.append(l, box);
-  const name = await pop({title: '관리자 넘기기', id: 'acHand', ok: '넘기기', body: [wrap, pw.wrap, para('넘기면 새 관리자가 모든 학년의 자료와 아이디를 관리합니다. 지금 쓰는 아이디는 사용 중지로 바뀌며, 새 관리자가 다시 켜 줄 수 있습니다.')], run: async () => {
+  const name = await pop({title: '관리자 넘기기', id: 'acHand', ok: '넘기기', body: [wrap, pw.wrap, para('넘기면 새 관리자가 모든 학년의 자료와 아이디를 관리합니다. 새 관리자는 다음에 로그인할 때 관리자 비밀번호를 새로 정하게 됩니다. 지금 쓰는 아이디는 사용 중지로 바뀌며, 새 관리자가 다시 켜 줄 수 있습니다.')], run: async () => {
     if (!pw.input.value.trim()) { pw.input.focus(); throw new Error('지금 비밀번호를 적어 주세요.'); }
-    return (await V().api('user.handover', {uid: pick.value, proof: await V().proofOf(V().name(), pw.input.value)})).name;
+    return (await V().api('user.handover', {uid: pick.value, ...await V().proofs(V().name(), pw.input.value)})).name;
   }});
   if (!name) return;
   await pop({title: '관리자를 넘겼습니다', id: 'acHanded', cancel: '', body: [para('이제 ' + name + ' 선생님이 관리자입니다. 확인을 누르면 로그아웃합니다.')]});
@@ -9827,25 +9965,22 @@ function draw(force) {
   for (const u of list.users) {
     const r = el('tr'), name = el('td'), acts = el('td', null, 'ac-acts'), boss = u.role === '관리'; name.append(el('strong', u.id)); if (!u.on) r.className = 'off'; r.dataset.id = u.id;
     if (boss) acts.append(btn('비밀번호 바꾸기', 'ac-link', password));
-    else if (u.on) acts.append(btn('수정', 'ac-link', () => edit(u)), btn('임시 비밀번호', 'ac-link', () => renew(u)));
+    else if (u.on) { if (u.locked) { const b = btn('잠금 풀기', 'ac-link', () => unlock(u, b)); acts.append(b); } acts.append(btn('수정', 'ac-link', () => edit(u)), btn('새 비밀번호', 'ac-link', () => renew(u))); }
     else { const b = btn('다시 사용', 'ac-link', () => reuse(u, b)); acts.append(b, btn('지우기', 'ac-link', () => remove(u))); }
-    r.append(name, el('td', !u.on ? '사용 중지' : boss ? '관리자 · 모든 성적' : '모의고사 입력 · 명단 보기'), lines(cohortsText(u).split(', ')), lines(u.first && u.last ? [when(u.last), '임시 비밀번호 드림'] : [when(u.last)], 'm'), acts); body.append(r);
+    r.append(name, el('td', !u.on ? '사용 중지' : boss ? '관리자 · 모든 성적' : '모의고사 입력 · 명단 보기'), lines(cohortsText(u).split(', ')), last(u), acts); body.append(r);
   }
   t.append(thead, body); wrap.append(t); const foot = el('div', null, 'ac-foot'), hand = btn('관리자 넘기기', 'secondary', handover); hand.id = 'acHandOpen';
   foot.append(el('span', '업무 담당자가 바뀌면 관리자를 다른 선생님 아이디로 넘길 수 있습니다.'), hand); out.push(wrap, foot); box.replaceChildren(...out);
 }
 
 /* ---------- 시작 ---------- */
-hideable($('nxLoginPw'), $('nxLoginEye'));
+hideable($('nxLoginPw'), $('nxLoginEye')); tellHangul($('nxLoginPw'), $('nxLoginIme'), $('nxLoginEye'));
 $('nxLoginEye').tabIndex = -1;
 home.addEventListener('submit', e => { e.preventDefault(); signIn(); });
-$('nxLoginFile').addEventListener('click', () => {
-  if (working) return; close();
-  try { window.FileSession.openPicker({local: true}); } catch (e) { notice(e.message || String(e), true); }
-});
+$('nxLoginFile').addEventListener('click', openFile);
 window.NxPop = Object.freeze({pop});
-window.NxLogin = Object.freeze({show, hide: close, again, open: () => !layer.hidden});
-window.NxAccount = Object.freeze({menu, password, open: load, render: () => draw(false), weak, when});
+window.NxLogin = Object.freeze({show, hide: close, again, offline, open: () => !layer.hidden});
+window.NxAccount = Object.freeze({menu, password, open: load, render: () => draw(false), weak, pin, when});
 // 프로그램이 다 열리기 전에 ‘로그인’을 눌렀으면 이어서 처리한다.
 if (home.dataset.go && !layer.hidden) { delete home.dataset.go; setTimeout(signIn, 0); }
 })();
@@ -10330,7 +10465,8 @@ function renderHome() {
     t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(x.id === p?.id)); t.title = x.name; tabs.append(t);
   }
   todo.hidden = areas.hidden = !p;
-  if (!p) {
+  if (!p && !shown.length && window.Vault?.state().starting) sub.textContent = '드라이브에 저장된 자료를 확인하고 있습니다…';
+  else if (!p) {
     sub.textContent = shown.length ? '위에서 학년을 고르세요.' : connected() ? '구글 드라이브에 저장된 자료를 불러와 시작합니다.' : '저장해 둔 자료를 불러오거나 새로 만들어 시작합니다.';
     if (!shown.length) {
       const open = btn('', 'ph-start primary-entry', () => $('enFiles').click());
